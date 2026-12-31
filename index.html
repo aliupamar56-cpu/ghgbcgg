@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>بتول</title>
+<link href="https://fonts.googleapis.com/css2?family=Amiri+Quran&family=Tajawal:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef5f2;--card:#fff;--ink:#10302b;--accent:#0f6b5c;--line:#cfe0da;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--bg:#0c1f1c;--card:#132b27;--ink:#e6f2ee;--accent:#5cc7b0;--line:#27463f;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Tajawal,sans-serif;padding-bottom:150px}
+main{max-width:680px;margin:auto;padding:16px}
+h1{color:var(--accent);margin:8px 0}
+input,select,button{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:10px}
+input{width:100%;margin-bottom:8px}
+.row{display:block;width:100%;text-align:right;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;padding:14px 4px}
+#text{font-family:'Amiri Quran',serif;font-size:1.7rem;line-height:2.4;background:var(--card);padding:16px;border-radius:12px}
+.n{color:var(--accent);font-size:1rem}
+footer{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+footer div{display:flex;gap:8px;margin-bottom:8px}
+footer select{flex:1}
+audio{width:100%}
+[hidden]{display:none!important}
+header{background:linear-gradient(160deg,#0f6b5c,#0a3f37);color:#f4e3b0;text-align:center;padding:calc(28px + env(safe-area-inset-top)) 16px 24px;border-radius:0 0 50% 50%/0 0 28px 28px;border-bottom:3px solid #c9a44c}
+header h1{color:inherit;margin:0;font-family:'Amiri Quran',serif;font-size:2.4rem;font-weight:400}
+header p{margin:4px 0 0;color:#e6f2ee}
+.row{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin-bottom:8px;text-align:right}
+.num{display:grid;place-items:center;width:38px;height:38px;flex:none;border:2px solid #c9a44c;border-radius:50%;font-size:.9rem}
+.title{font-family:'Amiri Quran',serif;font-size:1.3rem}
+#name{text-align:center;color:var(--accent)}
+#text{border:2px solid #c9a44c;text-align:justify}
+#play{background:#0f6b5c;border-color:#0f6b5c;color:#fff;font-weight:700}
+nav{display:flex;gap:8px;margin-bottom:12px}nav button{flex:1}
+a.row{text-decoration:none;color:var(--ink)}
+#tasbih{text-align:center}#dhikr{width:100%}
+#count{display:block;width:190px;height:190px;border-radius:50%;margin:20px auto;font-size:3rem;border:8px solid #c9a44c;touch-action:manipulation}
+#week{list-style:none;padding:0;line-height:2.2}
+#dtext{white-space:pre-wrap;font-size:1.3rem;line-height:2.3;background:var(--card);padding:16px;border-radius:12px}
+</style>
+</head>
+<body>
+<header><h1>بتول</h1><p>القرآن الكريم قراءةً واستماعًا</p></header>
+<main>
+<nav><button data-t="quran">القرآن</button><button data-t="duas">الأدعية</button><button data-t="tasbih">المسبحة</button></nav>
+<section id="home">
+<input id="q" placeholder="ابحث باسم السورة أو رقمها">
+<div id="list">جارٍ تحميل السور…</div>
+</section>
+<section id="reader" hidden>
+<button id="back">كل السور</button>
+<h2 id="name"></h2>
+<div id="text"></div>
+</section>
+<section id="duas" hidden><div id="dlist"><a class="row" target="_blank" href="https://ar.wikishia.net/view/نص:دعاء_كميل">دعاء كميل</a><a class="row" target="_blank" href="https://ar.wikishia.net/view/نص:دعاء_الصباح">دعاء الصباح</a><a class="row" target="_blank" href="https://ar.wikishia.net/view/نص:دعاء_الندبة">دعاء الندبة</a><a class="row" target="_blank" href="https://ar.wikishia.net/view/نص:دعاء_مكارم_الأخلاق">دعاء مكارم الأخلاق</a><a class="row" target="_blank" href="https://ar.wikisource.org/wiki/دعاء_أبي_حمزة_الثمالي">دعاء أبي حمزة الثمالي</a></div><div id="dua" hidden><button id="dback">كل الأدعية</button><h2 id="dname"></h2><div id="dtext"></div></div></section>
+<section id="tasbih" hidden>
+<p id="today"></p>
+<select id="dhikr" aria-label="الذكر"></select>
+<button id="count">٠</button>
+<button id="reset">تصفير العداد</button>
+<h3>تسبيح أيام الأسبوع (١٠٠ مرة)</h3>
+<ul id="week"></ul>
+</section>
+</main>
+<footer>
+<div>
+<select id="reciter" aria-label="القارئ">
+<option value="https://server7.mp3quran.net/basit/">عبد الباسط عبد الصمد</option>
+<option value="https://server11.mp3quran.net/sds/">عبد الرحمن السديس</option>
+<option value="https://server8.mp3quran.net/afs/">مشاري العفاسي</option>
+<option value="https://server12.mp3quran.net/maher/">ماهر المعيقلي</option>
+<option value="https://server7.mp3quran.net/s_gmd/">سعد الغامدي</option>
+<option value="https://server10.mp3quran.net/minsh/">محمد صديق المنشاوي</option>
+<option value="https://server13.mp3quran.net/husr/">محمود خليل الحصري</option>
+</select>
+<button id="play">تشغيل السورة</button>
+</div>
+<audio id="audio" controls></audio>
+</footer>
+<script>
+const $=id=>document.getElementById(id);
+const API='https://api.alquran.cloud/v1/surah';
+let surahs=[],current=1;
+const plain=s=>s.replace(/[\u064B-\u065F\u0670\u06D6-\u06ED]/g,'').replace(/[أإآٱ]/g,'ا');
+const get=async u=>{const r=await fetch(u);if(!r.ok)throw 0;return (await r.json()).data};
+function draw(){
+  const q=plain($('q').value.trim());
+  $('list').replaceChildren(...surahs.filter(s=>!q||plain(s.name).includes(q)||String(s.number)===q).map(s=>{
+    const b=document.createElement('button');
+    b.className='row';
+    b.innerHTML='<span class="num">'+s.number.toLocaleString('ar-EG')+'</span><span class="title">'+s.name+'</span>';
+    b.onclick=()=>open_(s.number);
+    return b;
+  }));
+}
+async function open_(n){
+  current=n;
+  $('home').hidden=true;$('reader').hidden=false;
+  $('name').textContent=surahs[n-1]?.name||'';
+  $('text').textContent='جارٍ التحميل…';
+  scrollTo(0,0);
+  try{
+    const d=await get(API+'/'+n+'/quran-uthmani');
+    if(n!==current)return;
+    $('text').innerHTML=d.ayahs.map(a=>a.text+' <span class="n">﴿'+a.numberInSurah.toLocaleString('ar-EG')+'﴾</span>').join(' ');
+  }catch(e){$('text').textContent='تعذّر تحميل السورة. تأكد من الإنترنت ثم افتحها مرة أخرى.'}
+}
+function play(){
+  $('audio').src=$('reciter').value+String(current).padStart(3,'0')+'.mp3';
+  $('audio').play().catch(()=>{});
+}
+$('play').onclick=play;
+$('reciter').onchange=play;
+$('q').oninput=draw;
+$('back').onclick=()=>{$('reader').hidden=true;$('home').hidden=false};
+$('audio').onerror=()=>alert('تعذّر تشغيل التلاوة. تأكد من الإنترنت.');
+get(API).then(d=>{surahs=d;draw()}).catch(()=>$('list').textContent='تعذّر تحميل السور. تأكد من الإنترنت ثم أعد فتح الصفحة.');
+</script>
+<script>
+const days=[['الأحد','يا ذا الجلال والإكرام'],['الإثنين','يا قاضي الحاجات'],['الثلاثاء','يا أرحم الراحمين'],['الأربعاء','يا حي يا قيوم'],['الخميس','لا إله إلا الله الملك الحق المبين'],['الجمعة','اللهم صل على محمد وآل محمد'],['السبت','يا رب العالمين']];
+const d=new Date().getDay(),ar=n=>n.toLocaleString('ar-EG');
+$('today').textContent='تسبيح يوم '+days[d][0]+': '+days[d][1];
+[days[d][1],'الله أكبر','الحمد لله','سبحان الله','أستغفر الله ربي وأتوب إليه'].forEach(t=>$('dhikr').add(new Option(t)));
+days.forEach(x=>{const li=document.createElement('li');li.textContent=x[0]+': '+x[1];$('week').append(li)});
+let c=0;const show=()=>$('count').textContent=ar(c);
+$('count').onclick=()=>{c++;show();if([33,34,100].includes(c))navigator.vibrate?.(200)};
+$('reset').onclick=$('dhikr').onchange=()=>{c=0;show()};
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+const t=b.dataset.t;
+$('home').hidden=t!=='quran';$('reader').hidden=true;$('duas').hidden=t!=='duas';$('tasbih').hidden=t!=='tasbih';
+document.querySelector('footer').hidden=t!=='quran';
+});
+</script>
+<script>
+const SHORT=[["دعاء الفرج للإمام المهدي", "اللهم كن لوليك الحجة بن الحسن، صلواتك عليه وعلى آبائه، في هذه الساعة وفي كل ساعة، ولياً وحافظاً وقائداً وناصراً ودليلاً وعيناً، حتى تسكنه أرضك طوعاً وتمتعه فيها طويلاً."], ["دعاء خير الدنيا والآخرة", "رَبَّنَا آتِنَا فِي الدُّنْيَا حَسَنَةً وَفِي الْآخِرَةِ حَسَنَةً وَقِنَا عَذَابَ النَّارِ"], ["دعاء تيسير الأمر", "رَبِّ اشْرَحْ لِي صَدْرِي وَيَسِّرْ لِي أَمْرِي وَاحْلُلْ عُقْدَةً مِنْ لِسَانِي يَفْقَهُوا قَوْلِي"], ["دعاء الكرب", "لَا إِلَٰهَ إِلَّا أَنْتَ سُبْحَانَكَ إِنِّي كُنْتُ مِنَ الظَّالِمِينَ"]];
+const dshow=on=>{$('dlist').hidden=on;$('dua').hidden=!on;scrollTo(0,0)};
+function openDua(name,text){$('dname').textContent=name;$('dtext').textContent=text;dshow(true)}
+document.querySelectorAll('#dlist a').forEach(a=>a.onclick=async e=>{
+e.preventDefault();
+const u=new URL(a.href),name=a.textContent,page=decodeURIComponent(u.pathname.split('/').pop());
+openDua(name,'جارٍ التحميل…');
+try{
+const api=u.origin+(u.hostname.includes('wikisource')?'/w':'')+'/api.php?action=parse&prop=text&format=json&formatversion=2&origin=*&page='+encodeURIComponent(page);
+const html=(await (await fetch(api)).json()).parse.text;
+const t=[...new DOMParser().parseFromString(html,'text/html').querySelectorAll('p')].map(p=>p.textContent.trim()).filter(Boolean).join('\n\n');
+if(!t)throw 0;
+if($('dname').textContent===name)$('dtext').textContent=t;
+}catch(x){
+$('dtext').textContent='تعذّر عرض النص هنا. ';
+const l=a.cloneNode();l.textContent='افتحه في المتصفح';$('dtext').append(l);
+}
+});
+SHORT.push(...[["دعاء الثبات", "رَبَّنَا لَا تُزِغْ قُلُوبَنَا بَعْدَ إِذْ هَدَيْتَنَا وَهَبْ لَنَا مِنْ لَدُنْكَ رَحْمَةً إِنَّكَ أَنْتَ الْوَهَّابُ"], ["دعاء طلب العلم", "رَبِّ زِدْنِي عِلْمًا"], ["دعاء الوالدين", "رَبِّ ارْحَمْهُمَا كَمَا رَبَّيَانِي صَغِيرًا"], ["دعاء المغفرة", "رَبَّنَا ظَلَمْنَا أَنْفُسَنَا وَإِنْ لَمْ تَغْفِرْ لَنَا وَتَرْحَمْنَا لَنَكُونَنَّ مِنَ الْخَاسِرِينَ"], ["دعاء الذرية الصالحة", "رَبِّ هَبْ لِي مِنْ لَدُنْكَ ذُرِّيَّةً طَيِّبَةً إِنَّكَ سَمِيعُ الدُّعَاءِ"], ["دعاء إقامة الصلاة", "رَبِّ اجْعَلْنِي مُقِيمَ الصَّلَاةِ وَمِنْ ذُرِّيَّتِي رَبَّنَا وَتَقَبَّلْ دُعَاءِ"], ["دعاء الرزق والخير", "رَبِّ إِنِّي لِمَا أَنْزَلْتَ إِلَيَّ مِنْ خَيْرٍ فَقِيرٌ"], ["دعاء الشفاء", "رَبِّ أَنِّي مَسَّنِيَ الضُّرُّ وَأَنْتَ أَرْحَمُ الرَّاحِمِينَ"], ["دعاء الصبر", "رَبَّنَا أَفْرِغْ عَلَيْنَا صَبْرًا وَثَبِّتْ أَقْدَامَنَا وَانْصُرْنَا عَلَى الْقَوْمِ الْكَافِرِينَ"], ["دعاء الأسرة", "رَبَّنَا هَبْ لَنَا مِنْ أَزْوَاجِنَا وَذُرِّيَّاتِنَا قُرَّةَ أَعْيُنٍ وَاجْعَلْنَا لِلْمُتَّقِينَ إِمَامًا"]]);
+SHORT.forEach(([n,t])=>{const b=document.createElement('button');b.className='row';b.textContent=n;b.onclick=()=>openDua(n,t);$('dlist').prepend(b)});
+$('dback').onclick=()=>dshow(false);
+</script>
+</body>
+</html>
